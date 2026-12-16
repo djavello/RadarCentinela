@@ -1,0 +1,47 @@
+sequenceDiagram
+ autonumber
+ participant S as HC-SR04
+ participant A as Mega 2560
+ participant R as Python reader
+ participant K as Calibration
+ participant C as CSV
+ participant H as Local server
+ participant B as Dashboard
+ R->>K: Start five-second window
+ par Acquisition loop
+ loop Each firmware cycle
+ A->>S: D10 trigger pulse
+ S-->>A: D11 echo duration if present
+ alt Valid pulse and 2 to 400 cm
+ A->>A: Set D13 and format distance
+ A-->>R: USB frame with state token
+ R->>K: Process validated distance
+ alt Calibrating
+ K->>K: Collect samples and evaluate median
+ else Accepted foreground
+ K-->>R: Distance and recomputed state
+ R->>C: Append local timestamp and detection
+ else Rejected or calibration failed
+ K-->>R: No row
+ end
+ else Invalid echo
+ A->>A: Clear D13 and suppress frame
+ R->>K: Process timeout
+ end
+ R->>K: Publish summary to shared memory
+ end
+ and Independent browser loop
+ loop Poll every 200 ms when available
+ B->>H: GET /datos?offset
+ H->>K: Read shared state
+ H->>C: Seek to byte offset
+ C-->>H: Complete rows or empty result
+ H-->>B: JSON rows, offset and status
+ B->>B: Refresh active view
+ end
+ opt Manual calibration while active or in error
+ B->>H: POST /calibrar
+ H->>K: Set shared request flag
+ R->>K: Reset samples on next reader iteration
+ end
+ end

@@ -1,0 +1,33 @@
+flowchart TB
+ A([Start reader]) --> B{"Reader already active?"}
+ B -->|Yes| E([Exit duplicate])
+ B -->|No| C["Prepare files • migrate legacy CSVs • open COM4"]
+ C --> D["Start five-second calibration"]
+ D --> F{"Stable background?"}
+ F -->|No| G["ERROR • pause storage"]
+ G -->|"Manual retry"| D
+ F -->|Yes| H{"Stop requested?"}
+ H -->|Yes| I([Release COM4 and exit])
+ H -->|No| J["Read serial input • check retry flag"]
+ J -->|Retry| D
+ J -->|Frame| K{"Valid and within detection limit?"}
+ J -->|Timeout| U["Hold briefly, then clear stale reading"]
+ K -->|No| O["OUT OF RANGE • 0.00 cm"]
+ K -->|Yes| L{"Distance ≤ 50 cm?"}
+ L -->|Yes| M["ALERT • ALERTA"]
+ L -->|No| N["NORMAL"]
+ M --> P["Append one timestamped detection"]
+ N --> P
+ P --> Q["Publish current state"]
+ U --> Q
+ O --> Q
+ Q --> H
+ Q -.->|"Independent 200 ms polling"| T["Dashboard • state and CSV updates"]
+ class A,D,Q,T core
+ class P,N store
+ class M,G alarm
+ class O,U note
+ classDef core fill:#103c52,stroke:#54c7ed,color:#f0fbff
+ classDef store fill:#103f37,stroke:#45dfb3,color:#edfff7
+ classDef alarm fill:#4d2434,stroke:#ff8190,color:#fff1f1
+ classDef note fill:#413622,stroke:#f3bc63,color:#fff1d0

@@ -2,6 +2,26 @@
 
 Aplicación local para Windows que recibe distancias de un Arduino Mega 2560, filtra el fondo y presenta las detecciones en un panel de monitoreo y otro de análisis. El sensor mide sobre un eje fijo. La posición del punto representa distancia, sin información angular.
 
+## Technical Architecture
+
+[Open the engineering gallery and traceability matrix](Technical_Documentation/Diagrams/README.md) · [Requirements](Project_Management/06_Requirements_Document.md) · [Validation report](Project_Management/08_Test_and_Validation_Report.md)
+
+[![RadarCentinela system architecture](Technical_Documentation/Diagrams/01_system_architecture.png)](Technical_Documentation/Diagrams/01_system_architecture.svg)
+
+| Engineering view | Files |
+| --- | --- |
+| 01 · System Architecture Diagram | [SVG](Technical_Documentation/Diagrams/01_system_architecture.svg) · [PNG](Technical_Documentation/Diagrams/01_system_architecture.png) · [Mermaid](Technical_Documentation/Diagrams/01_system_architecture.mmd) |
+| 02 · Software Architecture Diagram | [SVG](Technical_Documentation/Diagrams/02_software_architecture.svg) · [PNG](Technical_Documentation/Diagrams/02_software_architecture.png) · [Mermaid](Technical_Documentation/Diagrams/02_software_architecture.mmd) |
+| 03 · Program Flowchart | [SVG](Technical_Documentation/Diagrams/03_program_flow.svg) · [PNG](Technical_Documentation/Diagrams/03_program_flow.png) · [Mermaid](Technical_Documentation/Diagrams/03_program_flow.mmd) |
+| 04 · Data Pipeline Diagram | [SVG](Technical_Documentation/Diagrams/04_data_pipeline.svg) · [PNG](Technical_Documentation/Diagrams/04_data_pipeline.png) · [Mermaid](Technical_Documentation/Diagrams/04_data_pipeline.mmd) |
+| 05 · UML Sequence Diagram | [SVG](Technical_Documentation/Diagrams/05_uml_sequence.svg) · [PNG](Technical_Documentation/Diagrams/05_uml_sequence.png) · [Mermaid](Technical_Documentation/Diagrams/05_uml_sequence.mmd) |
+| 06 · Calibration Algorithm Flowchart | [SVG](Technical_Documentation/Diagrams/06_calibration_algorithm.svg) · [PNG](Technical_Documentation/Diagrams/06_calibration_algorithm.png) · [Mermaid](Technical_Documentation/Diagrams/06_calibration_algorithm.mmd) |
+| 07 · Electronic Circuit Diagram (partial) | [Editable SVG](Technical_Documentation/Diagrams/07_electronic_circuit.svg) · [PNG](Technical_Documentation/Diagrams/07_electronic_circuit.png) |
+| 08 · Data Model Diagram | [SVG](Technical_Documentation/Diagrams/08_data_model.svg) · [PNG](Technical_Documentation/Diagrams/08_data_model.png) · [Mermaid](Technical_Documentation/Diagrams/08_data_model.mmd) |
+| 09 · Dashboard Architecture Diagram | [SVG](Technical_Documentation/Diagrams/09_dashboard_architecture.svg) · [PNG](Technical_Documentation/Diagrams/09_dashboard_architecture.png) · [Mermaid](Technical_Documentation/Diagrams/09_dashboard_architecture.mmd) |
+
+The gallery includes all nine images. The circuit identifies firmware signal assignments and owner-reported components. The alarm wiring, resistor values and breadboard rail connections remain unverified.
+
 ## Project Management
 
 The [project documentation](Project_Management/) is written in English. For a review of the delivered system, follow a requirement from the traceability matrix to its WBS deliverable and test results.
@@ -24,10 +44,10 @@ The [project documentation](Project_Management/) is written in English. For a re
 | Componente | Función |
 | --- | --- |
 | Arduino Mega 2560 | Envía una medición por línea a través del puerto serie. |
-| Sensor de distancia | Mide la distancia en centímetros frente al sensor. |
+| Sensor ultrasónico HC-SR04 | Modelo indicado por el propietario para medir la distancia frontal. |
 | Cable USB de datos | Conecta el Arduino al equipo Windows. |
 
-El repositorio contiene el software del PC. El Arduino debe estar programado previamente. El modelo del sensor, el cableado y el firmware no están documentados aquí. El lector espera dos campos separados por coma, `distancia_cm,estado`, con punto decimal, estado `NORMAL` o `ALERTA` y fin de línea. Los valores iniciales son **COM4 y 9600 baudios**.
+El repositorio contiene el software del PC. El Arduino debe estar programado previamente. El esquema parcial documenta las señales del sketch local. El cableado físico está pendiente de verificación. El lector espera dos campos separados por coma, `distancia_cm,estado`, con punto decimal, estado `NORMAL` o `ALERTA` y fin de línea. Los valores iniciales son **COM4 y 9600 baudios**.
 
 ## Instalación en Windows
 

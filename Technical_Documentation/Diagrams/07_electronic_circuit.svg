@@ -1,0 +1,70 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1030" viewBox="0 0 1420 1030" role="img" aria-labelledby="title desc">
+<title id="title">Electronic circuit — firmware pin assignments and unverified alarm components</title>
+<desc id="desc">The local sketch assigns D10 to trigger, D11 to echo and D13 to alarm output. The physical wiring and component values have not been verified. Open circles are unresolved terminals.</desc>
+<style>
+text{font-family:Arial,sans-serif;fill:#e7f2fb;font-size:20px}
+.heading{font-weight:bold;font-size:32px}.tag{font-size:16px;letter-spacing:2px;font-weight:bold;fill:#50dfbf}
+.name{font-size:23px;font-weight:bold}.note{font-size:18px;fill:#b0c6d9}.pending{fill:#f3bc63;font-size:18px}
+.box{fill:#0e2133;stroke:#32556c;stroke-width:2}.part{fill:#103c52;stroke:#54c7ed;stroke-width:2}
+.wire,.sym,.open{stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.wire{stroke:#50dfbf}.sym{stroke:#dfedfc}.open{stroke:#f3bc63;fill:#081623}
+</style>
+<defs>
+ <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#dfedfc"/></marker>
+ <g id="diode"><path class="sym" d="M-62 0H-19M-19 -20V20L18 0ZM18 -20V20M18 0H62"/><circle class="open" cx="-67" r="5"/><circle class="open" cx="67" r="5"/></g>
+</defs>
+<rect width="1420" height="1030" fill="#081623"/>
+<text class="tag" x="40" y="38">RADARCENTINELA   /   ENGINEERING     07  •  09</text>
+<text class="heading" x="40" y="81">Electronic circuit</text>
+<text class="pending" x="1380" y="78" text-anchor="end">PARTIAL SCHEMATIC   /   Physical verification pending</text>
+<rect class="box" x="40" y="110" width="1340" height="398" rx="16"/>
+<text class="tag" x="70" y="147">01   /   SIGNAL ASSIGNMENTS FROM THE LOCAL SKETCH</text>
+<rect class="part" x="98" y="185" width="375" height="240" rx="8"/>
+<text class="name" x="122" y="225">Arduino Mega 2560</text>
+<text x="446" y="271" text-anchor="end">D10   OUT</text>
+<text x="446" y="331" text-anchor="end">D11   IN</text>
+<text x="446" y="391" text-anchor="end">D13   OUT</text>
+<text class="note" x="122" y="298">USB serial</text><text class="note" x="122" y="326">9600 baud</text>
+<rect class="part" x="935" y="185" width="350" height="240" rx="8"/>
+<text class="name" x="958" y="225">HC-SR04</text>
+<text x="958" y="271">TRIG</text><text x="958" y="331">ECHO</text>
+<text x="1256" y="271" text-anchor="end">VCC</text><text x="1256" y="331" text-anchor="end">GND</text>
+<path class="wire" d="M473 264H935M935 324H473M473 384H650"/>
+<path fill="#50dfbf" d="M875 256L892 264L875 272ZM533 316L516 324L533 332Z"/>
+<text class="note" x="704" y="249" text-anchor="middle">10 µs trigger</text>
+<text class="note" x="704" y="309" text-anchor="middle">Echo pulse width</text>
+<path class="sym" d="M1285 264H1320M1285 324H1320"/>
+<circle class="open" cx="1325" cy="264" r="5"/><circle class="open" cx="1325" cy="324" r="5"/>
+<circle class="open" cx="655" cy="384" r="5"/>
+<text class="pending" x="673" y="391">Alarm output</text>
+<text class="note" x="70" y="474">Green lines show firmware signal roles. Amber terminals have no verified physical connection in the available evidence.</text>
+<rect class="box" x="40" y="532" width="1340" height="415" rx="16"/>
+<text class="tag" x="70" y="570">02   /   OWNER-REPORTED PARTS   •   CONNECTIONS UNCONFIRMED</text>
+<g transform="translate(203 660)">
+ <circle class="sym" r="44"/><path class="sym" d="M-65 0H-14M-14 -26V26M-14 -12L24 -36V-54M-14 12L24 36V54"/>
+ <path class="sym" d="M-12 13L19 33" marker-end="url(#arr)"/>
+ <circle class="open" cx="-70" r="5"/><circle class="open" cx="24" cy="-59" r="5"/><circle class="open" cx="24" cy="59" r="5"/>
+ <text class="note" x="-81" y="-15">B</text><text class="note" x="40" y="-48">C</text><text class="note" x="40" y="59">E</text>
+</g>
+<g transform="translate(515 660)"><use href="#diode"/><text class="note" x="-73" y="-17">A</text><text class="note" x="61" y="-17">K</text></g>
+<g transform="translate(865 660)"><use href="#diode"/><path class="sym" d="M-9 -29L13 -52M13 -26L35 -49" marker-end="url(#arr)"/></g>
+<g transform="translate(1200 660)">
+<path class="sym" d="M-70 -12H-38M-38 -24H-9V24H-38ZM-9 -17L15 -34V34L-9 17M-38 13H-70M27 -15Q40 0 27 15M39 -24Q60 0 39 24"/>
+<circle class="open" cx="-75" cy="-12" r="5"/><circle class="open" cx="-75" cy="13" r="5"/>
+</g>
+<g text-anchor="middle">
+<text x="203" y="752">2N2222 · NPN</text><text x="515" y="752">1N4007 diode</text><text x="865" y="752">Red LED</text><text x="1200" y="752">Active buzzer</text>
+<path class="sym" d="M126 832H155L163 818L179 846L195 818L211 846L227 818L243 846L251 832H280"/>
+<circle class="open" cx="121" cy="832" r="5"/><circle class="open" cx="285" cy="832" r="5"/>
+<text x="203" y="902">Resistors</text><text class="pending" x="203" y="928">Values and count pending</text>
+<path class="sym" d="M515 857V812M491 812H539"/><circle class="open" cx="515" cy="862" r="5"/>
+<text class="note" x="515" y="800">+5 V</text><text x="515" y="902">Power supply</text>
+<path class="sym" d="M865 810V841M839 841H891M848 851H882M857 861H873"/><circle class="open" cx="865" cy="805" r="5"/>
+<text x="865" y="902">Common ground</text>
+<rect class="sym" x="1115" y="798" width="170" height="66" rx="4"/>
+<path d="M1128 811H1274M1128 823H1274M1128 840H1274M1128 852H1274" stroke="#b0c6d9" stroke-dasharray="3 9" stroke-width="4" fill="none"/>
+<text x="1200" y="902">Breadboard</text><text class="pending" x="1200" y="928">Rail continuity pending</text>
+</g>
+<text class="note" x="42" y="992">Reference only. Confirm the installed sketch, component lead assignments, polarity, resistor values and rail routing before wiring.</text>
+</svg>
+

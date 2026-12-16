@@ -1,5 +1,7 @@
 # Requirements Document
 
+See the [engineering diagrams and traceability matrix](../Technical_Documentation/Diagrams/README.md) for implementation details and outstanding physical checks.
+
 ## Business and data definitions
 
 The operator needs to distinguish foreground readings from the fixed background and review how recorded distances and alerts vary over time. The unit of analysis is **one stored measurement**. Repeated observations of one object can produce many rows. The source does not identify unique objects or exposure time.

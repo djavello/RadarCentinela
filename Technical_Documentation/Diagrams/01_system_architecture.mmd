@@ -1,0 +1,35 @@
+flowchart TB
+ subgraph HW["01   /   Physical equipment"]
+ direction LR
+ S["HC-SR04 sensor"] <-->|"Trigger and echo"| A["Arduino Mega 2560"]
+ A -->|"D13 output"| H["Alarm interface"]
+ end
+ subgraph PC["02   /   Windows host"]
+ R["Python reader • PySerial"]
+ K["Median calibration and classification"]
+ C[("RadarCentinela.csv")]
+ M["Shared memory • live state"]
+ L["Local HTTP server • 127.0.0.1:8765"]
+ R --> K
+ K -->|"Detections only"| C
+ K --> M
+ M <-->|"State and retry flag"| L
+ C -->|"Bytes after offset"| L
+ end
+ A -->|"USB serial • COM4 • 9600 baud"| R
+ subgraph UI["03   /   Browser"]
+ B["Shared incremental feed"] --> V["Monitoring"]
+ B --> X["Analytics"]
+ end
+ L -->|"HTTP / JSON"| B
+ subgraph DEV["04   /   Source control"]
+ G["Local Git checkout"] <-->|"Source and docs"| GH["Private GitHub repository"]
+ end
+ G -.->|"Run locally"| R
+ class A,R,L,B core
+ class C,M store
+ class H note
+ classDef core fill:#103c52,stroke:#54c7ed,color:#f0fbff
+ classDef store fill:#103f37,stroke:#45dfb3,color:#edfff7
+ classDef alarm fill:#4d2434,stroke:#ff8190,color:#fff1f1
+ classDef note fill:#413622,stroke:#f3bc63,color:#fff1d0

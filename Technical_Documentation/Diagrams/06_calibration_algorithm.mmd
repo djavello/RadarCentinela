@@ -1,0 +1,30 @@
+flowchart TB
+ A([Start or manual retry]) --> B["Clear samples • set monotonic deadline + 5 s"]
+ B --> C{"Before deadline?"}
+ C -->|Yes| D{"Finite sample in 2–400 cm?"}
+ D -->|Yes| E["Collect sample • no CSV write"]
+ D -->|No| C
+ E --> C
+ C -->|No| F{"At least 10 samples?"}
+ F -->|Yes| G["Compute median m"]
+ G --> H{"At least 90% within ±3 cm of m?"}
+ H -->|Yes| I{"m − 10 cm ≥ 2 cm?"}
+ F -->|No| X["ERROR • display reason • block storage"]
+ H -->|No| X
+ I -->|No| X
+ X -->|"Manual retry"| A
+ I -->|Yes| J["Background = m • maximum = m − 10 cm"]
+ J --> K{"Valid reading ≤ maximum?"}
+ K -->|No| L["Discard • no stored row"]
+ K -->|Yes| M["Accept • ALERTA if ≤ 50 cm, otherwise NORMAL"]
+ L --> N["Next reading"]
+ M --> N
+ N --> K
+ class B,G,J core
+ class M store
+ class X alarm
+ class L note
+ classDef core fill:#103c52,stroke:#54c7ed,color:#f0fbff
+ classDef store fill:#103f37,stroke:#45dfb3,color:#edfff7
+ classDef alarm fill:#4d2434,stroke:#ff8190,color:#fff1f1
+ classDef note fill:#413622,stroke:#f3bc63,color:#fff1d0

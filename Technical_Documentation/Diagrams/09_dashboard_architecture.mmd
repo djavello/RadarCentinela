@@ -1,0 +1,22 @@
+﻿flowchart TB
+ A["Local HTTP server • history with reader stopped"] --> B["Shared poll • 200 ms • offset + live state"]
+ B --> C["Browser cache • rows and day index"]
+ B --> D["Current status and manual calibration"]
+ C --> M["Monitoring • default tab"]
+ D --> M
+ C --> F["Analytics • period filter"]
+ M --> M1["Distance, state and fixed-axis radar"]
+ M --> M2["Daily counts and dated history table"]
+ M --> M3["10 s scatter and 60 s frequency bars"]
+ F --> K["Today, yesterday, 7 or 30 days, all or custom"]
+ K --> N["Seven indicators • counts, alert share, min, mean, max"]
+ K --> V["Hourly and weekday activity"]
+ K --> W["Distance distribution and daily alert trend"]
+ K --> X["Zoomable scatter and alert bubbles"]
+ class A,M,F core
+ class C,K store
+ classDef core fill:#103c52,stroke:#54c7ed,color:#f0fbff
+ classDef store fill:#103f37,stroke:#45dfb3,color:#edfff7
+ classDef alarm fill:#4d2434,stroke:#ff8190,color:#fff1f1
+ classDef note fill:#413622,stroke:#f3bc63,color:#fff1d0
+

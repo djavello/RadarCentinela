@@ -1,0 +1,21 @@
+﻿flowchart TB
+ A["RadarCentinela.csv • UTF-8 • comma-separated"] --> B["One accepted detection per row"]
+ B --> T["timestamp • local datetime text"]
+ B --> D["distancia_cm • decimal number"]
+ B --> S["estado • categorical text"]
+ T --> U["YYYY-MM-DD HH:mm:ss.SSS"]
+ D --> V["Centimeters • finite • 2 to 400"]
+ S --> W["NORMAL or ALERTA"]
+ V --> X["New detections ≤ background − 10 cm"]
+ W --> Y["ALERTA ≤ 50 cm • NORMAL > 50 cm"]
+ U --> R["Server derives epoch milliseconds for plotting"]
+ X --> Z["Historical rows retain their stored values"]
+ Y --> Z
+ class A,B core
+ class T,D,S store
+ class Z,R note
+ classDef core fill:#103c52,stroke:#54c7ed,color:#f0fbff
+ classDef store fill:#103f37,stroke:#45dfb3,color:#edfff7
+ classDef alarm fill:#4d2434,stroke:#ff8190,color:#fff1f1
+ classDef note fill:#413622,stroke:#f3bc63,color:#fff1d0
+

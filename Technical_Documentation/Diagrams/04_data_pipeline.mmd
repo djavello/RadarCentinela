@@ -1,0 +1,21 @@
+flowchart TB
+ A["01   Acquisition • HC-SR04 echo duration"] --> B["Mega 2560 • microseconds / 58 • two decimal places"]
+ B --> C{"02   Validation • serial frame complete?"}
+ C -->|No| D["Buffer fragment or ignore invalid frame"]
+ C -->|Yes| E["Validate numeric distance and state token"]
+ E --> F["03   Transformation • apply background and 50 cm rule"]
+ F -->|"Active detection"| G["Add local timestamp • milliseconds"]
+ F -->|"Calibration or rejected reading"| Z["Live state only • no CSV row"]
+ G --> H[("04   Storage • append to RadarCentinela.csv")]
+ H --> I["Read complete rows from the saved byte offset"]
+ I --> J["05   Aggregation • index dates and count states"]
+ J --> K["06   Visualization • recent charts and daily totals"]
+ J --> L["07   Historical analytics • filters and daily rates"]
+ Z -.->|"Shared memory"| K
+ class A,E,F,I,J core
+ class G,H,K,L store
+ class D,Z note
+ classDef core fill:#103c52,stroke:#54c7ed,color:#f0fbff
+ classDef store fill:#103f37,stroke:#45dfb3,color:#edfff7
+ classDef alarm fill:#4d2434,stroke:#ff8190,color:#fff1f1
+ classDef note fill:#413622,stroke:#f3bc63,color:#fff1d0

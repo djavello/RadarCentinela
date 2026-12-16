@@ -1,0 +1,22 @@
+﻿flowchart TB
+ P["PySerial 3.5 • serial.Serial"] --> R["leer_arduino.py • main and leer_mediciones"]
+ R --> F["registrar • acquisition loop"]
+ F --> K["calibracion.py • Radar.procesar and evaluar"]
+ K -->|"Accepted detection"| W["guardar_medicion"]
+ K -->|"Live summary"| S["publicar • shared memory"]
+ W --> CSV[("Local CSV")]
+ CSV --> N["novedades • seek and parse"]
+ S --> Q["consultar • read live state"]
+ N --> GET["dashboard.py • Panel.do_GET"]
+ Q --> GET
+ GET -->|"Rows, offset and state"| D["dashboard.html • poll"]
+ D -->|"GET /datos?offset"| GET
+ D --> Y["Browser cache • rows and days"]
+ Y --> T["render • radar, charts, historyTable"]
+ Y --> J["analisis.js • sync, add, drawAll"]
+ D -->|"POST /calibrar"| POST["dashboard.py • Panel.do_POST"]
+ POST -.->|"Set retry flag"| S
+ class F,GET,D core
+ class CSV,S,Y store
+ classDef core fill:#103c52,stroke:#54c7ed,color:#f0fbff
+ classDef store fill:#103f37,stroke:#45dfb3,color:#edfff7
