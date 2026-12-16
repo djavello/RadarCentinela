@@ -2,6 +2,23 @@
 
 Aplicación local para Windows que recibe distancias de un Arduino Mega 2560, filtra el fondo y presenta las detecciones en un panel de monitoreo y otro de análisis. El sensor mide sobre un eje fijo. La posición del punto representa distancia, sin información angular.
 
+## Project Management
+
+The [project documentation](Project_Management/) is written in English. For a review of the delivered system, follow a requirement from the traceability matrix to its WBS deliverable and test results.
+
+| Document | Review focus |
+| --- | --- |
+| [01 · Project Charter](Project_Management/01_Project_Charter.md) | Business need, scope and success criteria |
+| [02 · Project Management Plan](Project_Management/02_Project_Management_Plan.md) | Planning, resources, quality, communication and change control |
+| [03 · Work Breakdown Structure](Project_Management/03_Work_Breakdown_Structure.md) | Work packages, deliverables and status |
+| [04 · Project Roadmap](Project_Management/04_Project_Roadmap.md) | Milestones, dependencies and future options |
+| [05 · Risk Register](Project_Management/05_Risk_Register.md) | Exposure, mitigation and verification |
+| [06 · Requirements Document](Project_Management/06_Requirements_Document.md) | Business rules, acceptance criteria and traceability |
+| [07 · Change Log](Project_Management/07_Change_Log.md) | Technical decisions and open questions |
+| [08 · Test and Validation Report](Project_Management/08_Test_and_Validation_Report.md) | Executed checks, historical evidence and pending tests |
+| [09 · Lessons Learned](Project_Management/09_Lessons_Learned.md) | Observations and improvement actions |
+| [10 · Cost Analysis](Project_Management/10_Cost_Analysis.md) | Budget structure and owner inputs |
+
 ## Hardware y comunicación
 
 | Componente | Función |
