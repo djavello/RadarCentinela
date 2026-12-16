@@ -1,0 +1,55 @@
+# Mediciones, exportaciones y copias locales
+Datos/
+Respaldo*/
+backup*/
+*.csv
+*.csv.*
+*.xlsx
+*.db
+*.sqlite*
+*.zip
+*.bak
+*.log
+
+# Configuración privada y credenciales
+.env
+.env.*
+*.env
+.secrets/
+secrets*
+credentials*
+*token*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.local.*
+.ssh/
+.git-credentials
+hosts.yml
+
+# Python y herramientas de desarrollo
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+build/
+dist/
+*.egg-info/
+.idea/
+.vscode/
+
+# Archivos temporales y del sistema
+*.tmp
+*.temp
+*.swp
+*~
+*.lnk
+Thumbs.db
+Desktop.ini
+.DS_Store

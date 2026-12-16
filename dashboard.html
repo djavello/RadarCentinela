@@ -1,0 +1,267 @@
+﻿<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RadarCentinela</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070f16;color:#e7f1fa;font:14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;--green:#47e5ad;--red:#ff606e;--muted:#9aaebe;--line:#233745;--signal:var(--muted)}
+main{width:min(1220px,94%);margin:20px auto 40px}
+header,nav,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-1px}h2{font-size:16px;font-weight:600}
+small,footer,.muted{color:var(--muted);font-size:13px}
+.green,h1 span{color:var(--green)}.red{color:var(--red)}
+button,input{color:inherit;background:#142735;border:1px solid #324857;border-radius:8px;padding:8px 12px;font:inherit;color-scheme:dark;cursor:pointer}
+button:hover:enabled{border-color:var(--green)}button:disabled{opacity:.55;cursor:default}
+#calibrate{font-size:12px;letter-spacing:.6px;font-weight:700;color:var(--green);background:#10302c;border-color:#255e50}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+article{min-width:0;background:linear-gradient(140deg,#10202c,#0c1923);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+#summary{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+#signal{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;color:var(--signal);font-weight:650}
+#distance{font-size:clamp(36px,4vw,64px);letter-spacing:-2px}#signal span,#state{font-size:clamp(15px,1.5vw,22px)}
+#info{color:#b5c9d7;min-height:20px}#notice{color:#ffbf7a}
+#daily{border-top:1px solid var(--line);padding-top:12px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
+.counts b{display:block;font-size:25px}.counts div+div{border-left:1px solid var(--line);padding-left:16px}
+canvas{display:block;width:100%;height:190px}#radar{height:215px}
+.legend{justify-content:start;gap:16px;margin:6px 0 0;font-size:12px;color:#c0d0df}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:6px}
+.legend span+span:before{background:var(--red)}
+#live{font:600 12px "Segoe UI";letter-spacing:.6px;color:var(--muted)}
+#live:before{content:"";display:inline-block;width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:7px}
+#tip{position:fixed;pointer-events:none;z-index:2;padding:10px 13px;border:1px solid #415462;border-radius:8px;background:#061018;white-space:pre;font:13px/1.6 Consolas,monospace}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--muted)}td:last-child,th:last-child{text-align:right}
+footer{margin-top:16px}.scroll{overflow:auto}#stamp{font-size:13px}
+@media(max-width:820px){section{grid-template-columns:1fr}article{padding:14px}#signal{gap:5px}#radar{height:200px}td,th{padding:8px 4px;font-size:12px}}
+#tabs{justify-content:start;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+#tabs button{font-size:13px;font-weight:650;letter-spacing:1px;background:none;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 18px}
+#tabs [aria-selected=true]{color:var(--green);border-color:var(--green)}
+#analysis select{font:inherit;background:#142735;border:1px solid #324857;color:inherit;padding:8px;border-radius:8px}
+#analysis canvas{height:216px;margin-top:6px}
+#analysis article{display:flex;flex-direction:column;justify-content:space-between}
+#analysis article>small{margin-top:5px}
+#analysis .legend{margin:0}
+#metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin-top:15px}
+#metrics div{padding:14px 12px;background:#10202c;border:1px solid var(--line);border-radius:12px}
+#metrics b{display:block;font-size:clamp(18px,1.7vw,24px);margin-top:6px;overflow-wrap:anywhere}
+#metrics b span{font-weight:400;color:var(--muted);font-size:13px}
+#analysis button{padding:4px 9px}#cloud{touch-action:none;cursor:crosshair}
+#custom:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#detail{pointer-events:none;position:fixed;z-index:5;border:1px solid #385668;background:#07141ff5;color:#e6f2ff;padding:10px 14px;white-space:pre-line;max-width:95vw;border-radius:10px;box-shadow:0 6px 25px #0006;line-height:1.55}
+#periodLabel{margin-top:8px;color:var(--muted);font-size:13px}
+@media(max-width:1050px){#metrics{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){#metrics{grid-template-columns:repeat(2,1fr)}#analysis article{padding:12px}}
+</style>
+<main>
+<nav id="tabs" role="tablist" aria-label="Paneles">
+<button id="monitorTab" role="tab" aria-selected="true" aria-controls="monitor">MONITOREO</button>
+<button id="analysisTab" role="tab" aria-selected="false" aria-controls="analysis">ANÁLISIS</button>
+</nav>
+<div id="monitor" role="tabpanel" aria-labelledby="monitorTab">
+<header><h1><span>◉ Radar</span>Centinela</h1><nav><span id="live">CONECTANDO</span><button id="calibrate" disabled>CALIBRAR RADAR</button></nav></header>
+<section>
+<article id="summary">
+<div class="row"><h2>Distancia actual</h2><small>COM4 · 9600 baudios</small></div>
+<div><div id="signal"><strong id="distance">0.00</strong><span>cm —</span><b id="state">CONECTANDO</b></div>
+<p id="info"></p><p id="notice" role="alert"></p></div>
+<div id="daily"><div class="row"><h2>Detecciones de hoy</h2><small id="today"></small></div>
+<div class="counts"><div><small>Total</small><b id="total">0</b></div><div><small>Normales</small><b class="green" id="normal">0</b></div><div><small>Alertas</small><b class="red" id="alert">0</b></div></div></div>
+</article>
+<article><div class="row"><h2>Radar de distancia</h2><small>Eje fijo · cm</small></div>
+<canvas id="radar" aria-label="Distancia sobre el eje fijo del sensor"></canvas>
+<div class="row"><small id="scale">Sin calibración</small><small class="red">Alarma ≤ 50 cm</small></div></article>
+<article><div class="row"><h2>Distancias detectadas</h2><small>10 s · cm</small></div>
+<div class="legend"><span>Normal</span><span>Alerta</span></div>
+<canvas id="scatter" aria-label="Dispersión de distancias en diez segundos"></canvas>
+<small>Señala un punto para consultar su hora y distancia.</small></article>
+<article><div class="row"><h2>Frecuencia de detección</h2><small>60 s · lecturas/s</small></div>
+<div class="legend"><span>Normal</span><span>Alerta</span></div>
+<canvas id="bars" aria-label="Mediciones por segundo en el último minuto"></canvas>
+<small>Cada barra representa un segundo.</small></article>
+</section>
+<article>
+<div class="row"><h2>Historial de detecciones</h2><nav><label for="date">Fecha</label><input type="date" id="date"><button id="clear">Todas</button></nav></div>
+<div class="scroll"><table><thead><tr><th>Fecha y hora local</th><th>Distancia (cm)</th><th>Estado</th></tr></thead><tbody id="history"></tbody></table></div>
+<div class="row"><small id="page"></small><nav><button id="prev">Anterior</button><button id="next">Siguiente</button></nav></div>
+</article>
+<footer class="row"><span>RadarCentinela.csv · Consulta cada 200 ms</span><span id="stamp"></span></footer>
+</div>
+<div id="analysis" role="tabpanel" aria-labelledby="analysisTab" hidden>
+<header><h1><span>◉ Radar</span>Centinela</h1><nav>
+<label for="period">Período</label><select id="period">
+<option value="0">Histórico completo</option><option value="1">Hoy</option><option value="-1">Ayer</option>
+<option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="custom">Rango personalizado</option>
+</select>
+<div id="custom" hidden><label>Desde <input type="date" id="fromDay"></label><label>Hasta <input type="date" id="toDay"></label></div>
+</nav></header>
+<p id="periodLabel" role="status"></p>
+<div id="metrics">
+<div><small>Total de registros</small><b id="mTotal"></b></div>
+<div><small>Normales</small><b class="green" id="mNormal"></b></div>
+<div><small>En alerta</small><b class="red" id="mAlert"></b></div>
+<div><small>% de alertas</small><b class="red" id="mRate"></b></div>
+<div><small>Dist. mínima</small><b id="mMin"></b></div>
+<div><small>Dist. promedio</small><b id="mMean"></b></div>
+<div><small>Dist. máxima</small><b id="mMax"></b></div>
+</div>
+<section>
+<article><div class="row"><h2>Actividad por hora</h2><div class="legend"><span>Normal</span><span>Alerta</span></div></div>
+<canvas id="hours" aria-label="Registros por hora local"></canvas><small>Hora local · Las marcas grises indican horas sin registros.</small></article>
+<article><div class="row"><h2>Actividad semanal</h2><div class="legend"><span>Normal</span><span>Alerta</span></div></div>
+<canvas id="week" aria-label="Mediciones por día de semana"></canvas><small>Mediciones agrupadas por día de la semana.</small></article>
+<article><h2>Distribución de distancias</h2><canvas id="ring" aria-label="Tres intervalos de distancia"></canvas><small>Proporción sobre las mediciones del período.</small></article>
+<article><h2>Tendencia de alertas</h2><canvas id="trend" aria-label="Porcentaje de alertas por día"></canvas><small>Alertas del día / mediciones del día · Sin datos, la línea se interrumpe.</small></article>
+<article><div class="row"><h2>Histórico de distancias</h2><nav>
+<button id="less" aria-label="Alejar">−</button><button id="more" aria-label="Acercar">+</button><button id="resetView">Restablecer</button></nav></div>
+<canvas id="cloud" aria-label="Distancias en centímetros a lo largo del tiempo"></canvas>
+<div class="row"><div class="legend"><span>Normal</span><span>Alerta</span></div><small>Rueda para ampliar · Arrastra para mover</small></div></article>
+<article><h2>Patrones de alertas</h2><canvas id="patterns" aria-label="Alertas por día y hora"></canvas>
+<small>Área proporcional a las alertas · Punto verde sin alertas · Vacío sin registros.</small></article>
+</section>
+<footer class="row"><span>RadarCentinela.csv · Hora local</span><span id="analysisStamp"></span></footer>
+</div>
+</main><div id="tip" hidden></div><div id="detail" hidden></div>
+<script>
+const $=id=>document.getElementById(id), green='#47e5ad', red='#ff606e', grey='#9aaebe', grid='#29404e'
+const rows=[],days=new Map(),size=10
+let offset=0,busy=false,page=0,dirty=true,lastDay='',points=[],pointer=null
+function show(id,text){if($(id).textContent!==String(text))$(id).textContent=text}
+function localDay(t){const d=new Date(t);return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function surface(id){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio,c=el.getContext('2d')
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.font='12px Segoe UI';c.fillStyle=grey;c.strokeStyle=grid;c.lineWidth=1;c.textAlign='left'
+ return [c,w,h]
+}
+function line(c,x,y,u,v){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+function radar(r){
+ const [c,w,h]=surface('radar'),x=w/2,y=h-16,radius=Math.min(x-8,y-20),max=r.distancia_maxima||300
+ const Y=d=>y-radius*d/max
+ for(let i=1;i<=4;i++){
+  c.beginPath();c.arc(x,y,radius*i/4,Math.PI,2*Math.PI);c.stroke()
+  c.fillText(+(max*i/4).toFixed(2),x+12,Y(max*i/4)-3)
+ }
+ line(c,x-radius,y,x+radius,y);line(c,x,y,x,Y(max))
+ if(max>=50){
+  c.strokeStyle=red;c.setLineDash([4,4]);line(c,x-radius,Y(50),x+radius,Y(50));c.setLineDash([])
+  c.fillStyle=red;c.textAlign='right';c.fillText('50 cm',x-14,Y(50)-5)
+ }
+ c.fillStyle=grey;c.fillRect(x-8,y-2,16,6)
+ if(r.distancia>0){c.shadowBlur=13;c.shadowColor=red;dot(c,x,Y(r.distancia),6,red);c.shadowBlur=0}
+ show('scale',r.fondo?'Fondo '+r.fondo.toFixed(2)+' cm':'Escala provisional · 300 cm')
+}
+function axes(id,max,secs,end){
+ const left=id==='scatter'?52:36
+ const [c,w,h]=surface(id),bottom=h-26,width=w-left-10,X=i=>left+width*i/secs,Y=v=>bottom-(bottom-15)*v/max
+ c.textAlign='right'
+ for(let i=0;i<=4;i++){let v=max*i/4;line(c,left,Y(v),w-10,Y(v));c.fillText(+v.toFixed(2),left-6,Y(v)+4)}
+ const ticks=w<420?2:5
+ for(let i=0;i<=ticks;i++){
+  c.textAlign=i===0?'left':i===ticks?'right':'center'
+  c.fillText(new Date(end-1000*secs*(1-i/ticks)).toTimeString().slice(0,8),X(secs*i/ticks),h-5)
+ }
+ return {c,X,Y,width}
+}
+function charts(now,limit){
+ const sec=Math.floor(now/1000),bins=Array.from({length:60},()=>[0,0]),recent=[]
+ let high=limit||300
+ for(let i=rows.length-1;i>=0;i--){
+  const row=rows[i],index=59+Math.floor(row[3]/1000)-sec
+  if(index<0)break
+  if(index>59)continue
+  bins[index][+(row[2]==='ALERTA')]++
+  if(row[3]>=now-10000&&row[3]<=now){recent.push(row);high=Math.max(high,row[1])}
+ }
+ const a=axes('scatter',high,10,now)
+ points=recent.map(row=>{
+  const x=a.X(10+(row[3]-now)/1000),y=a.Y(row[1])
+  dot(a.c,x,y,4,row[2]==='ALERTA'?red:green)
+  return {x,y,row}
+ })
+ tooltip()
+ const max=Math.max(4,...bins.map(([n,b])=>n+b)),b=axes('bars',Math.ceil(max/4)*4,60,(sec+1)*1000)
+ bins.forEach(([n,v],i)=>{
+  const width=Math.max(1,b.width/60-1.5)
+  b.c.fillStyle=green;b.c.fillRect(b.X(i),b.Y(n),width,b.Y(0)-b.Y(n))
+  b.c.fillStyle=red;b.c.fillRect(b.X(i),b.Y(n+v),width,b.Y(n)-b.Y(n+v))
+ })
+}
+function tooltip(){
+ const el=$('tip')
+ if(!pointer){el.hidden=true;return}
+ const rect=$('scatter').getBoundingClientRect(),dx=pointer.clientX-rect.left,dy=pointer.clientY-rect.top
+ const hits=points.filter(p=>Math.hypot(p.x-dx,p.y-dy)<8)
+ el.hidden=!hits.length
+ if(!hits.length)return
+ el.textContent=hits.map(({row})=>row[0]+' · '+row[1].toFixed(2)+' cm').join('\n')
+ el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth-6,pointer.clientX+12))+'px'
+ el.style.top=Math.max(0,pointer.clientY-el.offsetHeight-10)+'px'
+}
+$('scatter').onpointermove=e=>{pointer=e;tooltip()}
+$('scatter').onpointerleave=()=>{pointer=null;tooltip()}
+function historyTable(){
+ const list=$('date').value?(days.get($('date').value)?.items||[]):rows
+ const count=Math.max(1,Math.ceil(list.length/size))
+ page=Math.max(0,Math.min(count-1,page))
+ const end=list.length-page*size
+ const body=document.createDocumentFragment()
+ for(const [date,d,s] of list.slice(Math.max(0,end-size),end).reverse()){
+  const tr=document.createElement('tr')
+  for(const value of [date,d.toFixed(2),s])tr.insertCell().textContent=value
+  tr.lastChild.className=s==='ALERTA'?'red':'green'
+  body.append(tr)
+ }
+ $('history').replaceChildren(body)
+ show('page',list.length+' registros · Página '+(page+1)+' de '+count)
+ $('prev').disabled=!page;$('next').disabled=page>=count-1
+}
+$('date').onchange=()=>{page=0;historyTable()}
+$('clear').onclick=()=>{$('date').value='';$('date').onchange()}
+$('prev').onclick=()=>{page--;historyTable()}
+$('next').onclick=()=>{page++;historyTable()}
+function render(r){
+ const now=Date.now(),day=localDay(now),active=r.fase==='ACTIVO',cal=r.fase==='CALIBRANDO',error=r.fase==='ERROR'
+ const state=active?r.estado:cal?'CALIBRANDO':error?'CALIBRACIÓN FALLIDA':r.fase==='OFF'?'SIN CONEXIÓN':'RADAR DETENIDO'
+ const color=cal?'#ffcc75':error||state==='ALERTA'?red:state==='NORMAL'?green:grey
+ document.body.style.setProperty('--signal',color)
+ show('state',state);show('distance',r.distancia.toFixed(2))
+ show('live',active?'EN VIVO':cal?'CALIBRANDO · '+r.segundos+' s':error?'REGISTRO EN PAUSA':state)
+ $('live').style.color=active?green:color
+ $('calibrate').disabled=!(active||error)
+ show('info',active?'Margen '+r.margen+' cm · Detección ≤ '+r.distancia_maxima.toFixed(2)+' cm':
+ cal?'Mantén el campo despejado · '+r.muestras+' muestras':error?'Repite la calibración.':r.fase==='OFF'?'Reconectando…':'Usa INICIAR RADAR para comenzar.')
+ show('notice',r.aviso||'')
+ if(dirty||day!==lastDay){
+  const daily=days.get(day),n=daily?.items.length||0,b=daily?.alerts||0
+  show('today',day);show('total',n);show('normal',n-b);show('alert',b)
+  show('stamp',rows.length?'Último registro · '+rows.at(-1)[0]:'Sin registros')
+  historyTable();dirty=false;lastDay=day
+ }
+ if(!$('monitor').hidden){radar(r);charts(now,r.distancia_maxima)}
+}
+$('calibrate').onclick=async()=>{
+ $('calibrate').disabled=true
+ try{
+  const res=await fetch('/calibrar',{method:'POST',headers:{'X-Radar':'calibrar'}})
+  if(!res.ok)throw Error()
+ }catch{alert('Comprueba que el lector de RadarCentinela esté activo.')}
+}
+async function poll(){
+ if(busy)return
+ busy=true
+ try{
+  const res=await fetch('/datos?'+offset,{signal:AbortSignal.timeout(10000)})
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  for(const row of data.rows){
+   const k=row[0].slice(0,10)
+   if(!days.has(k))days.set(k,{items:[],alerts:0})
+   const d=days.get(k);d.items.push(row);if(row[2]==='ALERTA')d.alerts++
+   rows.push(row);dirty=true
+  }
+  offset=data.offset
+  render(data.radar)
+ }catch(err){console.error(err);render({fase:'OFF',distancia:0})}finally{busy=false}
+}
+poll();setInterval(poll,200)
+</script>
+<script src="/analisis.js"></script></html>
